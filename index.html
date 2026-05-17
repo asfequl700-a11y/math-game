@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniMath — Advanced Math Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <!-- MARKSHEET MODAL -->
+    <div id="marksheet-modal" class="modal hidden" role="dialog" aria-labelledby="marksheet-title" aria-modal="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="marksheet-title">Performance Marksheet</h2>
+                <button type="button" class="close-btn" id="close-marksheet" aria-label="Close marksheet">✕</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="marksheet-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Date &amp; Time</th>
+                            <th>Difficulty</th>
+                            <th>Questions</th>
+                            <th>Timer</th>
+                            <th>Neg. Mark</th>
+                            <th>Correct</th>
+                            <th>Duration</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="marksheet-body"></tbody>
+                </table>
+            </div>
+            <div class="marksheet-actions">
+                <button type="button" class="btn-secondary" id="btn-clear-history">Clear all saved sessions</button>
+            </div>
+        </div>
+    </div>
+
+    <button type="button" id="floating-history-btn" class="btn-history" aria-label="Open marksheet">📋 View Marksheet</button>
+
+    <!-- SETUP -->
+    <section id="setup-panel" aria-label="Game settings">
+        <h1>Configure Your Match</h1>
+
+        <div class="setup-group">
+            <label for="difficulty-slider">Difficulty (0 = easy, 100 = hard)</label>
+            <div class="slider-container">
+                <input type="range" id="difficulty-slider" min="0" max="100" value="50" aria-valuemin="0" aria-valuemax="100">
+                <input type="number" id="difficulty-num" min="0" max="100" value="50" class="manual-input" aria-label="Difficulty value">
+            </div>
+        </div>
+
+        <div class="setup-group">
+            <label for="questions-slider">Total questions</label>
+            <div class="slider-container">
+                <input type="range" id="questions-slider" min="5" max="30" value="10">
+                <input type="number" id="questions-num" min="5" max="30" value="10" class="manual-input" aria-label="Number of questions">
+            </div>
+        </div>
+
+        <div class="setup-group toggle-container">
+            <div>
+                <label for="timer-toggle">Match timer</label>
+                <span class="toggle-subtext">60 seconds per question</span>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="timer-toggle" checked>
+                <span class="slider-switch"></span>
+            </label>
+        </div>
+
+        <div class="setup-group toggle-container">
+            <div>
+                <label for="negative-toggle">Negative marking</label>
+                <span class="toggle-subtext">−1.25 points per wrong answer</span>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="negative-toggle" checked>
+                <span class="slider-switch"></span>
+            </label>
+        </div>
+
+        <div class="setup-group toggle-container">
+            <div>
+                <label for="tts-auto-toggle">Read questions aloud</label>
+                <span class="toggle-subtext">Uses browser speech (helpful for blind players)</span>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="tts-auto-toggle">
+                <span class="slider-switch"></span>
+            </label>
+        </div>
+        <p class="access-hint">During a match, tap the speaker icon next to each question to hear it again. Enable auto-read to speak every new question automatically.</p>
+
+        <button type="button" class="btn-start" id="btn-initiate">Start Match</button>
+    </section>
+
+    <!-- GAME -->
+    <section id="game-panel" class="hidden" aria-label="Active game">
+        <header class="game-header">
+            <div class="stats-item">Progress: <span id="current-question-count">1/10</span></div>
+            <div class="stats-item" id="timer-display-wrapper">Time left: <span id="timer-clock">60s</span></div>
+            <div class="stats-item">Score: <span id="live-score">0.00</span></div>
+        </header>
+
+        <div class="display-area">
+            <div class="question-container">
+                <p class="question-text" id="question-box">Loading…</p>
+                <button type="button" id="audio-speak-btn" class="btn-speaker" title="Listen to question" aria-label="Read question aloud">
+                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                </button>
+            </div>
+            <canvas id="graph-canvas" width="320" height="220" class="hidden" role="img" aria-label="Question diagram"></canvas>
+        </div>
+
+        <div class="input-wrapper">
+            <input type="text" id="answer-field" placeholder="Type your answer…" autocomplete="off" aria-label="Your answer">
+            <button type="button" id="btn-submit" aria-label="Submit answer">➔</button>
+        </div>
+        <p class="feedback" id="feedback-line" aria-live="polite"></p>
+    </section>
+
+    <!-- END -->
+    <section id="end-panel" class="hidden" aria-label="Match results">
+        <h1>Match Report</h1>
+        <div class="summary-card">
+            <p>Final score</p>
+            <div class="final-score" id="final-score-display">0.00</div>
+            <p id="accuracy-report" class="text-muted"></p>
+            <dl class="session-detail" id="session-detail-list"></dl>
+            <p class="text-muted">This session was saved to your marksheet.</p>
+            <button type="button" class="btn-start" id="btn-return">Play again</button>
+        </div>
+    </section>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
